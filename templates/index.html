@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sales Prediction App</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f3f6ff;
+            margin: 0;
+        }
+
+        .container {
+            width: 850px;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 12px rgba(0,0,0,.2);
+        }
+
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        label {
+            font-weight: bold;
+            color: #444;
+        }
+
+        input, select {
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #aaa;
+        }
+
+        button {
+            grid-column: span 2;
+            padding: 12px;
+            background: #3b6cff;
+            color: white;
+            border: none;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #e8f2ff;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .summary {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff9e6;
+            border-radius: 10px;
+        }
+
+        .summary h3 {
+            margin-top: 0;
+            color: #b35b00;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        th, td {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .chart-box {
+            margin-top: 25px;
+            padding: 15px;
+            background: #eef5ff;
+            border-radius: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Sales Prediction System</h2>
+
+    <form action="/predict" method="POST">
+        <label>Previous Sales</label>
+        <input type="number" step="0.01" name="previous_sales" required>
+
+        <label>Marketing Spend</label>
+        <input type="number" step="0.01" name="marketing_spend" required>
+
+        <label>Product Price</label>
+        <input type="number" step="0.01" name="product_price" required>
+
+        <label>Discount (%)</label>
+        <input type="number" step="0.01" name="discount" required>
+
+        <label>Competitor Distance</label>
+        <input type="number" step="0.01" name="competitor_distance" required>
+
+        <label>Store Type</label>
+        <select name="store_type" required>
+            {% for s in store_options %}
+            <option value="{{s}}">{{s}}</option>
+            {% endfor %}
+        </select>
+
+        <label>Season</label>
+        <select name="season" required>
+            {% for s in season_options %}
+            <option value="{{s}}">{{s}}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Predict Sales</button>
+    </form>
+
+    {% if prediction_text %}
+    <div class="result-box">
+        {{ prediction_text }}
+    </div>
+    {% endif %}
+
+    {% if summary %}
+    <div class="summary">
+        <h3>Prediction Summary</h3>
+        <table>
+            {% for key, value in summary.items() %}
+            <tr>
+                <th>{{ key }}</th>
+                <td>{{ value }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="chart-box">
+        <h3>Feature Contribution (Pie Chart)</h3>
+        <canvas id="salesChart" style="max-width: 400px; margin: 0 auto; display: block;"></canvas>
+
+        <script>
+            const labels = {{ chart_labels | safe }};
+            const values = {{ chart_values | safe }};
+
+            if(labels.length && values.length){
+                new Chart(document.getElementById("salesChart"), {
+                    type: "pie",
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: values,
+                            backgroundColor: [
+                                "#4e79a7",
+                                "#f28e2b",
+                                "#e15759",
+                                "#76b7b2",
+                                "#59a14f"
+                            ],
+                            borderColor: "#fff",
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: "bottom",
+                                labels: { boxWidth: 15, padding: 15, font: { size: 14 } }
+                            },
+                            tooltip: { enabled: true }
+                        }
+                    }
+                });
+            }
+        </script>
+    </div>
+    {% endif %}
+
+</div>
+</body>
+</html>
